@@ -73,6 +73,9 @@ repeating-linear-gradient(90deg,#0000 0 118px,#000a 118px 120px,#ffffff12 120px 
 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.09 .004' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.7 0 0 0 -.08 .4 0 0 0 -.06 .22 0 0 0 -.04 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23w)'/%3E%3C/svg%3E"),#2a160b;background-attachment:fixed}
 #bg{display:none}
 #card{transform:rotate(-.6deg)}
+body{background:#050818}
+#bg{display:block}
+#card{margin:18vh 0 45vh}
 </style></head><body>
 <canvas id="bg"></canvas><canvas id="fx"></canvas>
 <main id="start">
@@ -165,28 +168,31 @@ $('sign').textContent='Warm wishes, '+FROM;
 if(Object.hasOwn(MESSAGES,key)){$('title').style.display=$('sign').style.display='none';$('msg').style.cssText='white-space:pre-line;text-align:left;font-size:1.25rem';}
 const c=$('fx'),x=c.getContext('2d');let P=[];
 function size(){c.width=innerWidth;c.height=innerHeight}size();onresize=size;
-function burst(){const a=Math.random()*c.width,b=Math.random()*c.height*.6,col=['#ffe9a8','#d9ab4e','#fff6d8','#b98a35'][Math.random()*4|0];
+function burst(){const a=Math.random()*c.width,b=Math.random()*c.height*.6,col=['#ffd166','#ff6f91','#8ee3ef','#c3f584'][Math.random()*4|0];
 for(let i=0;i<40;i++){const t=i/40*6.283,s=1+Math.random()*3;P.push({x:a,y:b,u:Math.cos(t)*s,v:Math.sin(t)*s,l:70,col})}}
 (function draw(){x.clearRect(0,0,c.width,c.height);P=P.filter(p=>p.l-->0);for(const p of P){p.x+=p.u;p.y+=p.v;p.v+=.04;x.globalAlpha=p.l/70;x.fillStyle=p.col;x.beginPath();x.arc(p.x,p.y,3,0,7);x.fill()}requestAnimationFrame(draw)})();
 let timers=[];
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){for(let i=0;i<3;i++)setTimeout(burst,i*200);setInterval(()=>{if(!document.hidden)burst()},600)}
 $('env').onclick=()=>{if($('env').classList.contains('open'))return;$('env').classList.add('open');
-timers=[setTimeout(()=>{$('start').style.display='none';$('card').style.display='block';},1500)]};
+timers=[setTimeout(()=>{$('start').style.display='none';$('card').style.display='block';scrollTo(0,0);},1500)]};
 $('again').onclick=()=>{timers.forEach(clearTimeout);$('card').style.display='none';$('start').style.display='';$('env').classList.remove('open')};
 </script><script>
-// gold decorations behind the letter
-function deco(){const c=document.getElementById('bg'),g=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,S=Math.min(W,600)/390;
-let n=7;const r=()=>(n=n*16807%2147483647)/2147483647;
-const dot=(x,y,s,col,a)=>{g.globalAlpha=a;g.fillStyle=col;g.beginPath();g.arc(x,y,s,0,7);g.fill()};
-for(let i=0;i<45;i++)dot(r()*W*.7,r()*r()*H*.34,(6+r()*14)*S,'#c9a54e',.04+r()*.12);
-for(let i=0;i<900;i++){const t=r(),x=W*(.4+.65*t),y=t*t*H*.13+(r()-.5)*r()*90*S;dot(x,y,r()*r()*2.6*S,r()<.3?'#fff0b8':'#d8ac4a',.3+r()*.7)}
-for(let i=0;i<150;i++)dot(r()*r()*W*.5,r()*r()*H*.07,r()*1.8*S,'#e8c56a',.7);
-g.strokeStyle=g.fillStyle='#c99c45';g.lineCap='round';
-for(const [x,y,R] of [[0,.45,66],[.13,.36,26],[.14,.54,16],[1,.32,70],[.8,.35,22],[.93,.44,24],[1,.78,78],[.8,.81,18],[.84,.91,28],[.04,.95,68],[1,.96,40]]){
-const X=x*W,Y=y*H,k=R>35?44:28;g.globalAlpha=R>35?.85:.5;g.lineWidth=1.4*S;
-for(let i=0;i<k;i++){const a=i/k*6.283,a1=R*S*(.3+r()*.15),a2=R*S*(.7+r()*.3),u=Math.cos(a),v=Math.sin(a);
-g.beginPath();g.moveTo(X+u*a1,Y+v*a1);g.lineTo(X+u*a2,Y+v*a2);g.stroke();
-g.beginPath();g.arc(X+u*R*S*1.08,Y+v*R*S*1.08,1.3*S,0,7);g.fill()}}}
-deco();addEventListener('resize',deco);
+// animated night scenery: moves as the page scrolls
+(()=>{const c=document.getElementById('bg'),g=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let n=11;const r=()=>(n=n*16807%2147483647)/2147483647;
+const stars=Array.from({length:170},()=>[r(),r(),r()*1.5+.4,r()*6]);
+const houses=Array.from({length:40},()=>[r(),r(),r()]);
+let y=0;
+function frame(t){const W=innerWidth,H=innerHeight;if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+const max=document.documentElement.scrollHeight-H,goal=max>0?Math.min(1,scrollY/max):0;y+=(goal-y)*.1;
+const s=g.createLinearGradient(0,0,0,H);s.addColorStop(0,'#050818');s.addColorStop(.65,'#14245a');s.addColorStop(1,'#3b4f8f');g.fillStyle=s;g.fillRect(0,0,W,H);
+g.fillStyle='#fff';for(const [a,b,z,o] of stars){g.globalAlpha=still?.7:.45+.45*Math.sin(t/600+o);g.beginPath();g.arc(a*W,((b*1.4-y*.25*z+1.4)%1.4)*H,z,0,7);g.fill()}
+g.globalAlpha=1;const my=H*.13-y*H*.3;g.shadowColor='#ffe9a8';g.shadowBlur=40;g.fillStyle='#fff1c4';g.beginPath();g.arc(W*.82,my,34,0,7);g.fill();g.shadowBlur=0;
+const k=(t%6000)/700;if(!still&&k<1){g.strokeStyle='#fff';g.globalAlpha=1-k;g.beginPath();const a=W*(.1+k*.5),b=H*(.08+k*.18);g.moveTo(a,b);g.lineTo(a-60,b-22);g.stroke();g.globalAlpha=1}
+const hill=(base,amp,f,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+8;x+=8)g.lineTo(x,base+Math.sin(x/f)*amp);g.lineTo(W,H);g.fill()};
+hill(H*(.97-y*.22),28,90,'#17224a');hill(H*(1.03-y*.24),22,60,'#0d1531');
+const gy=H*(1.08-y*.2);for(const [a,b,d] of houses){const x=a*W,w=18+b*22,ht=22+d*40;g.fillStyle='#060a1c';g.fillRect(x,gy-ht,w,ht+H);g.fillStyle='#ffcf6b';if(d>.3)g.fillRect(x+4,gy-ht+6,4,5);if(b>.5)g.fillRect(x+w-9,gy-ht+16,4,5)}
+requestAnimationFrame(frame)}
+requestAnimationFrame(frame)})();
 </script>
 </body></html>
